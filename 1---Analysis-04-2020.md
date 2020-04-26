@@ -62,6 +62,6 @@ To give a first solution let's apply some naive reasoning from the exploration w
 * number of rides during workshift of driver
 * mean ride duration 
 
-This first naive solution gives a logloss~0.3 and f1_score~0.65. This is mediocre. If we add oversampling get logloss=0.36 and f1=0.72. We loose a bit in precision overall but gain greatly in recall which improves the model. 
+This first naive solution gives a logloss=0.3 and f1_score=0.65. This is mediocre. If we add oversampling get logloss=0.36 and f1=0.72. We loose a bit in precision overall but gain greatly in recall which improves the model.
 
 
