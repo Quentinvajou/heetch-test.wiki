@@ -12,17 +12,17 @@ Contents
     * [1st Exploration](#1st-exploration)
     * [2nd Exploration](#1nd-exploration)
     * [Modeling](#modeling)
-      * [1st modeling : naive](#1st-modeling-:-naive)
+      * [1st modeling : naive](#1st-modeling-naive)
     
   * [Analysis PART II](#analysis-part-ii)
     * [Exploration](#exploration)
     * [Modeling](#modeling)
-      * [2nd modeling : version_2](#2nd-modeling-:-version_2)
+      * [2nd modeling : version_2](#2nd-modeling-version_2)
 
-  * [Analysis PART II](#analysis-part-ii)
+  * [Analysis PART III](#analysis-part-iii)
     * [Exploration](#exploration)
     * [Modeling](#modeling)
-      * [3rd modeling : version_3](#3rd-modeling-:-version_3)
+      * [3rd modeling : version_3](#3rd-modeling-version_3)
 
   * [Improvements](#improvements)
 
