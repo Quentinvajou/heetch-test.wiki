@@ -1,6 +1,6 @@
 # Case
 
-In this analysis I'll lead you to my final result step by step. At this point should should have at least have run the "Get dataset" & "Run analysis" parts of the README.
+In this analysis I'll lead you to my final result step by step. At this point you should at least have run the "Get dataset" & "Run analysis" parts of the README.
 
 #### Disclaimer
 The training on full dataset (for more stability) can be computationally expensive on the first run (the preprocessed dataset is stored). So I advise you launch the training at the same time you start reading this analysis.
@@ -55,15 +55,15 @@ Now let's see what we can notice from the geospatial data. First we build a map 
 
 We notice that the number of booking requests sent for each ride request is not uniform. We won't use as a feature in our model. We want to predict whether or not a driver will accept a given booking, not whether a booking will be accepted or not. The number of booking requests as we can expect (dependant on rideRequests) is almost normally distributed around midnight.
 
-We can't see much from this map of driver positions. Drivers position seems normally distributed around Paris. The distribution map allow us to notice a general direction after 2am form the inside of Paris towards the suburbs. The distributions tails increase, the distribution "flattens".
+We can't see much from this map of driver positions. Drivers positions seem normally distributed around Paris. The distribution map allow us to notice a general direction after 2am from inside Paris towards the suburbs. The distributions tails increase, the distribution "flattens".
 
 [[https://github.com/Quentinvajou/heetch-test/blob/master/img/streamlit_3.png | width=500px | alt=streamlit_preview]]
 
-Eventually our target. Imbalanced as expected. We'll use oversampling in dataset preparation. Also we'll use a measure that balance the result with the distribution of the test set.
+Eventually our target : imbalanced as expected. We'll use oversampling in dataset preparation. Also we'll use a measure that balance the result with the distribution of the test set (balanced_accuracy_score).
 
 3. Table drivers
 
-From what we see event are sent on connection and disconnection of the driver and everytime a ride starts or ends. Data seems to have been cleaned already. The number of "connected" and "disconnected" states match. So do the number of "began_ride" and "ended_ride" states.
+From what we see events are sent on connection and disconnection of the driver and everytime a ride starts or ends. Data seems to have been cleaned already. The number of "connected" and "disconnected" states match. So do the number of "began_ride" and "ended_ride" states.
 
 [[https://github.com/Quentinvajou/heetch-test/blob/master/img/streamlit_4.png | width=500px | alt=streamlit_preview]]
 
@@ -123,13 +123,13 @@ Here we must remember that we work on datasets that may be fractions of the real
 
 Then we plot the distributions for each features we implemented of the positive and negative values of our target (whether the driver accepted the request or not). 
 
-1. **driver_client_distance** : represent the straight distance (km) between the driver and the client (origin of the ride). the skewness of the distribution is different on positive and negative values. it seems logical that a driver might be positively influenced but the "closeness" of the client. Altough the data seems to have noise (which is not surprising since we used straight distance calculation and not road-distance.)
+1. **driver_client_distance** : represent the straight distance (km) between the driver and the client (origin of the ride). the skewness of the distribution is different on positive and negative values. it seems logical that a driver might be positively influenced by the "closeness" of the client. Altough the data seems to have noise (which is not surprising since we used straight distance calculation and not road-distance.)
 
 2. **ride_distance** : the distance (km) of the ride from origin to destination. Longer rides seem to be more accepted. 
 
-3. **workshift_duration** : time (minutes) spent on the shift when the booking request arrive. There is a spike at 0. I suspect the connection event of the driver.logs table are not the event of the connection but rather the driver was in the "connected" list and a logs of state is sent as the first log when booking request is sent. This spike will not be treated in preprocessing as it might be due to technical or strategic choice and may be a proper reflect of the reality. I'd need more insight on the inner machinery of a booking how are created driver logs and booking requests.
+3. **workshift_duration** : time (minutes) spent on the shift when the booking request arrive. There is a spike at 0. I suspect the connection event of the driver.logs table are not the event of the connection but rather the driver was in the "connected" list and a log of state is sent as the first log when booking request is sent. This spike will not be treated in preprocessing as it might be due to technical or strategic choice and may be a proper reflect of the reality of the data in production. I'd need more insight on the inner machinery of a booking; how are created driver logs and booking requests.
 
-4. **workshift_rides_count** : count the number of rides done so far. As one might expect bookingRequests are more likely to be accepted when the driver as fewer rides.
+4. **workshift_rides_count** : count the number of rides done so far. As one might expect bookingRequests are more likely to be accepted when the driver has fewer rides.
 
 5. **workshift_mean_rides_duration** : mean ride length (minutes) cumulated ride after ride.
 
@@ -152,7 +152,7 @@ With that idea in mind we'll add to the previous features :
 
 This second solution gives us logloss=0.26 and f1=0.79. Still not a good result but it's an improvement.
 
-I try to change the combination of features but there's signal loss. When I add raw features such as latitudes and longitudes I add noise.
+I try to change the combination of features but there's signal loss. When I add raw features such as latitudes and longitudes I add noise. These solutions weaken the model.
 
 
 # Analysis PART III
@@ -181,21 +181,20 @@ To reproduce the results showed in this section please execute "Run training" wi
 13. **distance_ratio** : Ratio between **workshift_rides_count** and **workshift_rides_prefered**.
 
 
-For these last 2 ratios the idea again is to extract as much signal as possible around these habit features (rides distance and workshift duration).
+For these last 2 ratios the idea again is to extract as much signal as possible around these "habit" features (rides distance and workshift duration).
 
-These features of rides distance, rides count and rides duration are based here on the idea of driver habit. But with information about pay plan we could improve a lot the relevance of these ratios.
+These features of rides distance, rides count and rides duration are based here on the idea of driver "habit". But with information about pay plan we could improve a lot the relevance of these ratios.
 
 
 This third solution gives us logloss=0.12 and f1=0.91. This starts to look like good results.
-
 
 # Improvements
 
 During these cycles of exploration and modeling I noticed some strange behaviors in the training. Some sampled dataset converged to much better results while showing exact same distribution in the features and the target.
 
-This behavior is due to the multiplicity of bookingRequests emitted for a driver at the same time. As the model is designed today only **driver_client_distance** and **ride_distance** bring Information to predict on these bookingRequests.
+This behavior is due to the multiplicity of bookingRequests emitted for a driver at the same time. As the model is designed today only **driver_client_distance** and **ride_distance** bring Information Gain to predict on these bookingRequests.
 
-I added **count_booking_requests_received** but it doesn't improve significantly the model. I believe the rest of the signal should be looked for in this direction.
+I added **count_booking_requests_received** feature to help in that regard but it doesn't improve significantly the model. I believe the rest of the signal should be looked for in this direction.
 
 This specificity of the model bring an unexpected result : 
 
