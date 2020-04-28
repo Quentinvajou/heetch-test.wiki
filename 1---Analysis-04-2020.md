@@ -5,18 +5,18 @@ In this analysis I'll lead you to my final result step by step. At this point sh
 #### Disclaimer
 The training on full dataset (for more stability) can be computationally expensive on the first run (the preprocessed dataset is stored). So I advise you launch the training at the same time you start reading this analysis.
 
-## Analysis
+# Analysis PART I
 
 **Goal** : Build a model that predicts whether or not a driver will accept a given booking
 request.
 
 
-### 1st exploration
+## 1st Exploration
 Follow dataset exploration with the graphs on [streamlit](http://localhost:8501/).
 
 Our target is in the bookingRequests set (ie. "driver_accepted"). In the drivers set we have information of availability. We have to merge that information into bookingRequests. In the rideRequests set we have ride distance and we can build a feature relating the distance between the driver and the client. All datasets have data in a 24 hours window of time.
 
-### 2nd exploration
+## 2nd Exploration
 Follow dataset exploration with the graphs on [streamlit](http://localhost:8501/).
 
 Let's dig into the different dataset :
@@ -66,5 +66,32 @@ This first naive solution gives a logloss=0.3 and f1_score=0.65. This is mediocr
 Going back to [streamlit](http://localhost:8501/) you can now select :
 
 * a "preprocessed_dataset" suffixed with the fraction you chose at run time for the training
-* a 
 
+These will be the files stored as preprocessed datasets for data exploration or re-training.
+
+* a "metrics" file
+
+This file will append all metrics of every trained model. This way you can benchmark best preprocessing methods, sampling, outliers filters, different algorithms...
+
+
+# Analysis PART II
+
+This naive approach gives us mediocre results but it's now our baseline.
+
+## Exploration
+
+We now explore the preprocessed dataset we created and the features we trained on. 
+
+Here we must remember that we work on datasets that may be fractions of the real dataset. The sampling seems functional with regards to our case since the distribution of the target doesn't change.
+
+Then we plot the distributions for each features we implemented of the positive and negative values of our target (whether the driver accepted the request or not). 
+
+1. driver_client_distance : represent the straight distance (km) between the driver and the client (origin of the ride). the skewness of the distribution is different on positive and negative values. it seems logical that a driver might be positively influenced but the "closeness" of the client. altough the data seems to have noise (which is not surprising since we used straigth distance calculation and not road-distance.)
+2. ride_distance : the distance (km) of the ride from origin to destination. doesn't seem discriminant to evaluate drivers acceptance. Although longer rides may be more accepted. Here we should take into account preference of each driver as length rides.
+3. workshift_duration : time spent on the shift when the booking request arrive. There is a spike at 0. I suspect the connection event of the driver.logs table are not the event of the connection but rather the driver was in the "connected" list and a logs of state is sent as the first log when booking request is sent.
+
+
+
+## Modeling
+
+when we remove features we loose signal, when we add raw features such as latitudes and longitudes we add noise.
