@@ -1,9 +1,3 @@
-# How To
-To be able to follow the analysis you must have gone run the "Run Analysis" & "Run Training" parts of the README. In these parts we turn up streamlit, the analysis tool we'll use, and we build a model to give a solution to the case.
-
-## Streamlit
-Streamlit is a framework to build data apps in pure python. We'll use it to build a dynamic dashboard of the data. As we follow the analysis we'll add more information to the dashboard. You can navigate in the dashboard by selecting the dataset you wish to explore.
-
 # Case
 
 ## Analysis
