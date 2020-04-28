@@ -41,6 +41,8 @@ Our target is in the bookingRequests set (ie. "driver_accepted"). In the drivers
 ## 2nd Exploration
 Follow dataset exploration with the graphs on [streamlit](http://localhost:8501/).
 
+[[https://github.com/Quentinvajou/heetch-test/blob/master/img/streamlit_2.png | width=500px | alt=streamlit_preview]]
+
 Let's dig into the different dataset :
 
 1. Table rideRequests
@@ -55,11 +57,15 @@ We notice that the number of booking requests sent for each ride request is not 
 
 We can't see much from this map of driver positions. Drivers position seems normally distributed around Paris. The distribution map allow us to notice a general direction after 2am form the inside of Paris towards the suburbs. The distributions tails increase, the distribution "flattens".
 
+[[https://github.com/Quentinvajou/heetch-test/blob/master/img/streamlit_3.png | width=500px | alt=streamlit_preview]]
+
 Eventually our target. Imbalanced as expected. We'll use oversampling in dataset preparation. Also we'll use a measure that balance the result with the distribution of the test set.
 
 3. Table drivers
 
 From what we see event are sent on connection and disconnection of the driver and everytime a ride starts or ends. Data seems to have been cleaned already. The number of "connected" and "disconnected" states match. So do the number of "began_ride" and "ended_ride" states.
+
+[[https://github.com/Quentinvajou/heetch-test/blob/master/img/streamlit_4.png | width=500px | alt=streamlit_preview]]
 
 
 ## Modeling
@@ -99,6 +105,8 @@ These will be the files stored as preprocessed datasets for data exploration or 
 
 This file will append all metrics of every trained model. This way you can benchmark best preprocessing methods, sampling, outliers filters, different algorithms...
 
+[[https://github.com/Quentinvajou/heetch-test/blob/master/img/streamlit_6.png | width=500px | alt=streamlit_preview]]
+
 
 # Analysis PART II
 
@@ -106,6 +114,8 @@ This naive approach gives us mediocre results but it's now our baseline.
 
 ## Exploration
 [streamlit](http://localhost:8501/) > data_preprocessed > naive
+
+[[https://github.com/Quentinvajou/heetch-test/blob/master/img/streamlit_5.png | width=500px | alt=streamlit_preview]]
 
 We now explore the preprocessed dataset we created and the features we trained on. 
 
