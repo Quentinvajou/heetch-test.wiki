@@ -5,6 +5,28 @@ In this analysis I'll lead you to my final result step by step. At this point sh
 #### Disclaimer
 The training on full dataset (for more stability) can be computationally expensive on the first run (the preprocessed dataset is stored). So I advise you launch the training at the same time you start reading this analysis.
 
+Contents
+--------
+
+  * [Analysis PART I](#analysis-part-i)
+    * [1st Exploration](#1st-exploration)
+    * [2nd Exploration](#1nd-exploration)
+    * [Modeling](#modeling)
+      * [1st modeling : naive](#1st-modeling-:-naive)
+    
+  * [Analysis PART II](#analysis-part-ii)
+    * [Exploration](#exploration)
+    * [Modeling](#modeling)
+      * [2nd modeling : version_2](#2nd-modeling-:-version_2)
+
+  * [Analysis PART II](#analysis-part-ii)
+    * [Exploration](#exploration)
+    * [Modeling](#modeling)
+      * [3rd modeling : version_3](#3rd-modeling-:-version_3)
+
+  * [Improvements](#improvements)
+
+
 # Analysis PART I
 
 **Goal** : Build a model that predicts whether or not a driver will accept a given booking
@@ -91,15 +113,15 @@ Here we must remember that we work on datasets that may be fractions of the real
 
 Then we plot the distributions for each features we implemented of the positive and negative values of our target (whether the driver accepted the request or not). 
 
-1. driver_client_distance : represent the straight distance (km) between the driver and the client (origin of the ride). the skewness of the distribution is different on positive and negative values. it seems logical that a driver might be positively influenced but the "closeness" of the client. Altough the data seems to have noise (which is not surprising since we used straight distance calculation and not road-distance.)
+1. **driver_client_distance** : represent the straight distance (km) between the driver and the client (origin of the ride). the skewness of the distribution is different on positive and negative values. it seems logical that a driver might be positively influenced but the "closeness" of the client. Altough the data seems to have noise (which is not surprising since we used straight distance calculation and not road-distance.)
 
-2. ride_distance : the distance (km) of the ride from origin to destination. Longer rides seem to be more accepted. 
+2. **ride_distance** : the distance (km) of the ride from origin to destination. Longer rides seem to be more accepted. 
 
-3. workshift_duration : time (minutes) spent on the shift when the booking request arrive. There is a spike at 0. I suspect the connection event of the driver.logs table are not the event of the connection but rather the driver was in the "connected" list and a logs of state is sent as the first log when booking request is sent. This spike will not be treated in preprocessing as it might be due to technical or strategic choice and may be a proper reflect of the reality. I'd need more insight on the inner machinery of a booking how are created driver logs and booking requests.
+3. **workshift_duration** : time (minutes) spent on the shift when the booking request arrive. There is a spike at 0. I suspect the connection event of the driver.logs table are not the event of the connection but rather the driver was in the "connected" list and a logs of state is sent as the first log when booking request is sent. This spike will not be treated in preprocessing as it might be due to technical or strategic choice and may be a proper reflect of the reality. I'd need more insight on the inner machinery of a booking how are created driver logs and booking requests.
 
-4. workshift_rides_count : count the number of rides done so far. As one might expect bookingRequests are more likely to be accepted when the driver as fewer rides.
+4. **workshift_rides_count** : count the number of rides done so far. As one might expect bookingRequests are more likely to be accepted when the driver as fewer rides.
 
-5. workshift_mean_rides_duration : mean ride length (minutes) cumulated ride after ride.
+5. **workshift_mean_rides_duration** : mean ride length (minutes) cumulated ride after ride.
 
 
 
@@ -108,15 +130,15 @@ Then we plot the distributions for each features we implemented of the positive 
 ### 2nd modeling : version_2
 To reproduce the results showed in this section please execute "Run training" with the parameter : `-e TRAINING_TYPE=version_2`
 
-ride_distance and driver_client_distance show a good split between distribution of positive and negative target values. This means they represent information gain, signal, for the model. The same can be said for the workshift_rides_count. But this feature may be better exploited to extract more signal.
+**ride_distance** and **driver_client_distance** show a good split between distribution of positive and negative target values. This means they represent information gain, signal, for the model. The same can be said for the **workshift_rides_count**. But this feature may be better exploited to extract more signal.
 
 With that idea in mind we'll add to the previous features :
 
-6. workshift_rides_prefered :  maxmimum number of ride in the workshit (from connection to disconnection). The idea is that the driver may have a preference as to how many rides he needs to make before he can sign off. In production this features could be updated with the mean number of rides of the last few workshifts.
+6. **workshift_rides_prefered** :  maxmimum number of ride in the workshit (from connection to disconnection). The idea is that the driver may have a preference as to how many rides he needs to make before he can sign off. In production this features could be updated with the mean number of rides of the last few workshifts.
 
-7. workshift_sum_rides_duration : cumuled sum of the duration of the rides done so far (minutes).
+7. **workshift_sum_rides_duration** : cumuled sum of the duration of the rides done so far (minutes).
 
-8. workshift_rides_ratio : Ratio between workshift_rides_count and workshift_rides_prefered. The idea is to extract as much signal as possible around the number of rides executed.
+8. **workshift_rides_ratio** : Ratio between **workshift_rides_count** and **workshift_rides_prefered**. The idea is to extract as much signal as possible around the number of rides executed.
 
 This second solution gives us logloss=0.26 and f1=0.79. Still not a good result but it's an improvement.
 
@@ -128,7 +150,7 @@ I try to change the combination of features but there's signal loss. When I add 
 ## Exploration
 [streamlit](http://localhost:8501/) > data_preprocessed > version_2
 
-We now discover the distribution of 3 new features. We notice a good split for 2 of them : workshift_mean_rides_duration and workshift_rides_ratio.
+We now discover the distribution of 3 new features. We notice a good split for 2 of them : **workshift_mean_rides_duration** and **workshift_rides_ratio**.
 
 
 ## Modeling
@@ -136,17 +158,17 @@ We now discover the distribution of 3 new features. We notice a good split for 2
 ### 3rd modeling : version_3
 To reproduce the results showed in this section please execute "Run training" with the parameter : `-e TRAINING_TYPE=version_3`
 
-workshift_rides_ratio show a particularly good split. Let's expend on this idea of driver habit or preference.
+**workshift_rides_ratio** show a particularly good split. Let's expend on this idea of driver habit or preference.
 
-9. workshift_prefered_duration : workshift duration (minutes) from connection to disconnection. The idea is to show the prefered workshift duration of the driver. In production we could build a mean duration of the last few workshifts for every driver. 
+9. **workshift_prefered_duration** : workshift duration (minutes) from connection to disconnection. The idea is to show the prefered workshift duration of the driver. In production we could build a mean duration of the last few workshifts for every driver. 
 
-10. ride_distance_cumul : cumuled sum of the distance of the rides done so far (km).
+10. **ride_distance_cumul** : cumuled sum of the distance of the rides done so far (km).
 
-11. ride_distance_prefered : cumuled ride distance (km) from connection to disconnection. The idea is to show the prefered ride distance per workshift of the driver. In production we could build a mean distance of the last few workshifts for every driver. 
+11. **ride_distance_prefered** : cumuled ride distance (km) from connection to disconnection. The idea is to show the prefered ride distance per workshift of the driver. In production we could build a mean distance of the last few workshifts for every driver. 
 
-12. workshift_duration_ratio : Ratio between workshift_duration and workshift_prefered_duration. 
+12. **workshift_duration_ratio** : Ratio between **workshift_duration** and **workshift_prefered_duration**. 
 
-13. distance_ratio : Ratio between workshift_rides_count and workshift_rides_prefered.
+13. **distance_ratio** : Ratio between **workshift_rides_count** and **workshift_rides_prefered**.
 
 
 For these last 2 ratios the idea again is to extract as much signal as possible around these habit features (rides distance and workshift duration).
@@ -159,12 +181,18 @@ This third solution gives us logloss=0.12 and f1=0.91. This starts to look like 
 
 # Improvements
 
-During these cycles of exploration and modeling
-count_booking_requests_received
+During these cycles of exploration and modeling I noticed some strange behaviors in the training. Some sampled dataset converged to much better results while showing exact same distribution in the features and the target.
 
-The sampling seems functional with regards to our case since the distribution of the target doesn't change.
-As it turn out sampling helps our case because multiple bookingRequests sent at the same time to driver affect less result and help to converge. /!\ model will be unstable on live data.
+This behavior is due to the multiplicity of bookingRequests emitted for a driver at the same time. As the model is designed today only **driver_client_distance** and **ride_distance** bring Information to predict on these bookingRequests.
 
+I added **count_booking_requests_received** but it doesn't improve significantly the model. I believe the rest of the signal should be looked for in this direction.
 
-1. add road distance instead of of straight distance
-2. add "busyness" of the platform feature ~ number of requests ride per driver connected in a shifting time window
+This specificity of the model bring an unexpected result : 
+
+Sampling helps our model to perform better because it reduces multiplicity of bookingRequests sent at the same time to a driver. ⚠️ The model has to be trained on full dataset (`-e DATASET_SAMPLING_FRACTION=1`) to have the real score of precision, recall and accuracy ⚠️
+
+Ideas for improvement : 
+
+1. add road distance instead of straight distance
+
+2. add "busyness" of the platform ~ number of requests ride per driver connected in a shifting time window
