@@ -46,7 +46,7 @@ At this point you should have run "Run training" parts of the README.
 
 
 ### 1st modeling : naive
-To reproduce this results show in this section please execute "Run training" with the parameter : `-e TRAINING_TYPE=naive`
+To reproduce the results showed in this section please execute "Run training" with the parameter : `-e TRAINING_TYPE=naive`
 
 So far, we've gathered enough information to run a first modelisation and establish a baseline.
 
@@ -86,12 +86,43 @@ Here we must remember that we work on datasets that may be fractions of the real
 
 Then we plot the distributions for each features we implemented of the positive and negative values of our target (whether the driver accepted the request or not). 
 
-1. driver_client_distance : represent the straight distance (km) between the driver and the client (origin of the ride). the skewness of the distribution is different on positive and negative values. it seems logical that a driver might be positively influenced but the "closeness" of the client. altough the data seems to have noise (which is not surprising since we used straigth distance calculation and not road-distance.)
-2. ride_distance : the distance (km) of the ride from origin to destination. doesn't seem discriminant to evaluate drivers acceptance. Although longer rides may be more accepted. Here we should take into account preference of each driver as length rides.
-3. workshift_duration : time spent on the shift when the booking request arrive. There is a spike at 0. I suspect the connection event of the driver.logs table are not the event of the connection but rather the driver was in the "connected" list and a logs of state is sent as the first log when booking request is sent.
+1. driver_client_distance : represent the straight distance (km) between the driver and the client (origin of the ride). the skewness of the distribution is different on positive and negative values. it seems logical that a driver might be positively influenced but the "closeness" of the client. Altough the data seems to have noise (which is not surprising since we used straight distance calculation and not road-distance.)
+
+2. ride_distance : the distance (km) of the ride from origin to destination. Longer rides seem to be more accepted. 
+
+3. workshift_duration : time (minutes) spent on the shift when the booking request arrive. There is a spike at 0. I suspect the connection event of the driver.logs table are not the event of the connection but rather the driver was in the "connected" list and a logs of state is sent as the first log when booking request is sent. This spike will not be treated in preprocessing as it might be due to technical or strategic choice and may be a proper reflect of the reality. I'd need more insight on the inner machinery of a booking how are created driver logs and booking requests.
+
+4. workshift_rides_count : count the number of rides done so far. As one might expect bookingRequests are more likely to be accepted when the driver as fewer rides.
+
+5. workshift_mean_rides_duration : mean ride length (minutes) cumulated ride after ride.
 
 
 
 ## Modeling
 
+### 2nd modeling : version_2
+To reproduce the results showed in this section please execute "Run training" with the parameter : `-e TRAINING_TYPE=version_2`
+
+ride_distance and driver_client_distance show a good split between distribution of positive and negative target values. This means they represent information gain, signal, for the model. The same can be said for the workshift_rides_count. But this feature may be better exploited to extract more signal.
+
+To the previous features we'll add
+
+6. workshift_rides_prefered : 
+7. workshift_sum_rides_duration :
+8. workshift_rides_ratio :
+
+
 when we remove features we loose signal, when we add raw features such as latitudes and longitudes we add noise.
+
+
+
+# Analysis PART III
+
+The sampling seems functional with regards to our case since the distribution of the target doesn't change.
+As it turn out sampling helps our case because multiple bookingRequests sent at the same time to driver affect less result and help to converge. /!\ model will be unstable on live data.
+
+
+# Improvements
+
+1. add road distance instead of of straight distance
+2. add "busyness" of the platform feature ~ number of requests ride per driver connected in a shifting time window
