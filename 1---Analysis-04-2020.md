@@ -93,7 +93,7 @@ To give a first solution let's apply some naive reasoning from the exploration w
 
 5. mean ride duration
 
-This first naive solution gives a logloss=0.3 and f1_score=0.65. This is mediocre. Adding oversampling we get logloss=0.33 and f1=0.72. We loose a bit in precision overall but gain greatly in recall which improves the model.
+This first naive solution gives a logloss=0.3 and f1_score=0.7. This is mediocre. Adding oversampling we get logloss=0.28 and f1=0.78. We gain greatly in recall which improves the model.
 
 Going back to [streamlit](http://localhost:8501/) you can now select :
 
@@ -150,7 +150,7 @@ With that idea in mind we'll add to the previous features :
 
 8. **workshift_rides_ratio** : Ratio between **workshift_rides_count** and **workshift_rides_prefered**. The idea is to extract as much signal as possible around the number of rides executed.
 
-This second solution gives us logloss=0.26 and f1=0.79. Still not a good result but it's an improvement.
+This second solution gives us logloss=0.26 and f1=0.80. Still not a good result but it's an improvement.
 
 I try to change the combination of features but there's signal loss. When I add raw features such as latitudes and longitudes I add noise. These solutions weaken the model.
 
@@ -186,7 +186,7 @@ For these last 2 ratios the idea again is to extract as much signal as possible 
 These features of rides distance, rides count and rides duration are based here on the idea of driver "habit". But with information about pay plan we could improve a lot the relevance of these ratios.
 
 
-This third solution gives us logloss=0.12 and f1=0.91. This starts to look like good results.
+This third solution gives us logloss=0.20 and f1=0.85. This starts to look like good results.
 
 # Improvements
 
