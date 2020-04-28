@@ -61,7 +61,7 @@ To give a first solution let's apply some naive reasoning from the exploration w
 * number of rides during workshift of driver
 * mean ride duration
 
-This first naive solution gives a logloss=0.3 and f1_score=0.65. This is mediocre. Adding oversampling we get logloss=0.36 and f1=0.72. We loose a bit in precision overall but gain greatly in recall which improves the model.
+This first naive solution gives a logloss=0.3 and f1_score=0.65. This is mediocre. Adding oversampling we get logloss=0.33 and f1=0.72. We loose a bit in precision overall but gain greatly in recall which improves the model.
 
 Going back to [streamlit](http://localhost:8501/) you can now select :
 
@@ -105,21 +105,26 @@ To reproduce the results showed in this section please execute "Run training" wi
 
 ride_distance and driver_client_distance show a good split between distribution of positive and negative target values. This means they represent information gain, signal, for the model. The same can be said for the workshift_rides_count. But this feature may be better exploited to extract more signal.
 
-To the previous features we'll add
+With that idea in mind we'll add to the previous features we'll add :
 
-6. workshift_rides_prefered : 
+6. workshift_rides_prefered :  maxmimum number of ride in the workshit (from connection to disconnection). 
+
 7. workshift_sum_rides_duration :
 8. workshift_rides_ratio :
 
 
 when we remove features we loose signal, when we add raw features such as latitudes and longitudes we add noise.
 
-
+logloss=0.29 and f1=0.77
 
 # Analysis PART III
 
 The sampling seems functional with regards to our case since the distribution of the target doesn't change.
 As it turn out sampling helps our case because multiple bookingRequests sent at the same time to driver affect less result and help to converge. /!\ model will be unstable on live data.
+
+## Modeling
+
+logloss=0.12 and f1=0.91
 
 
 # Improvements
