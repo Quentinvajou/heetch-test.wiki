@@ -16,12 +16,12 @@ Contents
     
   * [Analysis PART II](#analysis-part-ii)
     * [Exploration](#exploration)
-    * [Modeling](#modeling)
+    * [Modeling](#m)
       * [2nd modeling : version_2](#2nd-modeling-version_2)
 
   * [Analysis PART III](#analysis-part-iii)
     * [Exploration](#exploration)
-    * [Modeling](#modeling)
+    * [Modeling](#m)
       * [3rd modeling : version_3](#3rd-modeling-version_3)
 
   * [Improvements](#improvements)
