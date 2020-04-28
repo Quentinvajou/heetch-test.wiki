@@ -31,7 +31,7 @@ Now let's see what we can notice from the geospatial data. First we build a map 
 
 We notice that the number of booking requests sent for each ride request is not uniform. We won't use as a feature in our model. We want to predict whether or not a driver will accept a given booking, not whether a booking will be accepted or not. The number of booking requests as we can expect (dependant on rideRequests) is almost normally distributed around midnight.
 
-We can't see much from this map of driver positions. Drivers position seems normally distributed around Paris.
+We can't see much from this map of driver positions. Drivers position seems normally distributed around Paris. The distribution map allow us to notice a general direction after 2am form the inside of Paris towards the suburbs. The distributions tails increase, the distribution "flattens".
 
 Eventually our target. Imbalanced as expected. We'll use oversampling in dataset preparation. Also we'll use a measure that balance the result with the distribution of the test set.
 
